@@ -1,0 +1,14 @@
+README.md
+pyproject.toml
+iFA.egg-info/PKG-INFO
+iFA.egg-info/SOURCES.txt
+iFA.egg-info/dependency_links.txt
+iFA.egg-info/requires.txt
+iFA.egg-info/top_level.txt
+src/iFA/FA_model.py
+src/iFA/__init__.py
+src/iFA/build_model.py
+src/iFA/simulation.py
+src/iFA/utils.py
+transformations/__init__.py
+transformations/transformations.py

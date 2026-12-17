@@ -1,0 +1,17 @@
+Metadata-Version: 2.4
+Name: iFA
+Version: 0.1.0
+Summary: Informed factor analysis and optimal latent-space transformations for the covariate dependence vs latent structure trade-off
+Author: Małgorzata Łazęcka, Ewa Szczurek
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+Requires-Dist: numpy
+Requires-Dist: scipy
+Requires-Dist: scikit-learn
+Requires-Dist: tqdm
+Provides-Extra: notebooks
+Requires-Dist: jupyter; extra == "notebooks"
+Requires-Dist: matplotlib; extra == "notebooks"
+Requires-Dist: pandas; extra == "notebooks"
+
+# CovDep-LatStruc-tradeoff

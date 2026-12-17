@@ -1,0 +1,9 @@
+numpy
+scipy
+scikit-learn
+tqdm
+
+[notebooks]
+jupyter
+matplotlib
+pandas
