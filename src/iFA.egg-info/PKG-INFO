@@ -1,0 +1,97 @@
+Metadata-Version: 2.4
+Name: iFA
+Version: 0.1.0
+Summary: Informed factor analysis and optimal latent-space transformations for the covariate dependence vs latent structure trade-off
+Author: Małgorzata Łazęcka, Ewa Szczurek
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+Requires-Dist: numpy
+Requires-Dist: scipy
+Requires-Dist: scikit-learn
+Requires-Dist: tqdm
+Provides-Extra: notebooks
+Requires-Dist: jupyter; extra == "notebooks"
+Requires-Dist: matplotlib; extra == "notebooks"
+Requires-Dist: seaborn; extra == "notebooks"
+Requires-Dist: pandas; extra == "notebooks"
+
+# CovDep-LatStruc-tradeoff
+
+Code for the paper
+
+> Małgorzata Łazęcka, Ewa Szczurek.
+> **The Trade-off Between Covariate Dependence and Latent Structure in Representation Learning.**
+> arXiv:2608.16245, 2026. https://arxiv.org/abs/2608.16245
+
+Requiring latent dimensions to be independent, or to depend on one covariate each, reduces how strongly the latents align with correlated covariates.
+This repository provides:
+
+- **closed-form optimal transformations** of a latent space ($T_0^*$, $T_\lambda^*$, $T_1^*$, $T_{ex}^*$) that move a representation along this trade-off;
+- **iFA** (informed factor analysis), a probabilistic factor model whose first $P$ factors are informed by covariates, with the transformations built in.
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| [`src/iFA/`](src/iFA) | the iFA model (`FAModel`) |
+| [`src/toolkit/`](src/toolkit) | supporting code used by the experiments, figures and tutorial (see below) |
+| [`experiments/`](experiments) | scripts that run the paper's experiments: `embeddings/`, `simulations/`, `real_data/` |
+| [`results/`](results) | experiment results (`.csv`), in the same three folders |
+| [`figures/`](figures) | notebooks that make the paper's figures from `results/`; the figures are saved to `figures/saved/` |
+| [`tutorial/`](tutorial) | [`tutorial_PN.ipynb`](tutorial/tutorial_PN.ipynb): one simulation (scenario PN), the transformations and iFA |
+| [`paper/`](paper) | `supplement.pdf` |
+
+### `toolkit`
+
+| Module | Contents |
+|---|---|
+| `transformations` | closed-form $T_0^*$, $T_\lambda^*$, $T_1^*$, $T_{ex}^*$; population and sample covariances; objectives $J$, $F$ |
+| `simulation` | scenarios PN, AR, P, N; `generate_data`; parameter sweeps over $\alpha$, $\beta$, $N$, noise |
+| `metrics` | dependence vs structure (`tradeoff_point`), variance explained, recovery diagnostics, held-out metrics |
+| `disentanglement` | DCI, MIG, SAP |
+| `matching` | pairing latents with covariates: Hungarian matching, Kabsch and regression rotations |
+| `baselines` | regression baseline, supervised PCA (Bair; Barshan), PLS |
+
+## Installation
+
+```bash
+git clone git@github.com:lazeckam/CovDep-LatStruc-tradeoff.git
+cd CovDep-LatStruc-tradeoff
+pip install -e ".[notebooks]"
+```
+
+This installs two importable packages, `iFA` and `toolkit`.
+
+## Quick start
+
+```python
+from iFA import FAModel
+from toolkit import transformations as tr, simulation as sim, metrics
+
+# data from scenario PN (positive and negative covariate correlations)
+data = sim.generate_data(**sim.default_params("PN"), seed=0)
+X, Y = data["X"], data["Y"]          # X: {'M0': N x D, ...}, Y: N x P
+
+# post-hoc: transform any N x P representation paired with Y
+Z = data["Z"][:, :5]
+T = tr.compute_T_from_sample(Z, Y, kind="lambda", lam=0.5)   # or kind="0", "1", "ex"
+Z_tilde = tr.apply_T(Z, T)
+print(metrics.tradeoff_point(Z_tilde, Y))    # (dependence, structure)
+
+# iFA
+model = FAModel(X=X, K=10, Y=Y, seed=0)
+model.fit()
+model.fine_tune(lambda_T=0.5)
+Z_ifa = model.FA_transformed[0.5]["model"].get_latent_factors()
+```
+
+## Citation
+
+```bibtex
+@article{lazecka2026tradeoff,
+  title   = {The Trade-off Between Covariate Dependence and Latent Structure in Representation Learning},
+  author  = {{\L}az{\k{e}}cka, Ma{\l}gorzata and Szczurek, Ewa},
+  journal = {arXiv preprint arXiv:2608.16245},
+  year    = {2026}
+}
+```

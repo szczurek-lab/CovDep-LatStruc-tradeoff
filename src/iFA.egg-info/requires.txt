@@ -1,0 +1,10 @@
+numpy
+scipy
+scikit-learn
+tqdm
+
+[notebooks]
+jupyter
+matplotlib
+seaborn
+pandas
